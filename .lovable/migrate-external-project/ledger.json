@@ -1,22 +1,124 @@
 {
-  "source": "code-archive (LandLocator: Django REST + React/Vite)",
-  "capabilities": [
-    {"capability": "frontend code (map, lands, beacons, agency portal, dashboard)", "source": "frontend/src", "outcome": "migrate", "status": "in_progress", "next_action": "port to TanStack routes"},
-    {"capability": "schema", "source": "Django models (lands, agencies, sharing, reports, polygons, analytics)", "outcome": "migrate", "status": "in_progress", "next_action": "create Cloud tables + RLS"},
-    {"capability": "records", "source": "backend/db.sqlite3 (3 lands, 5 users, 1 agency) - looks like local dev data", "outcome": "migrate", "status": "pending", "next_action": "ask user whether to import or provide production exports"},
-    {"capability": "auth identities", "source": "Django CustomUser + JWT", "outcome": "migrate to Lovable Cloud auth (email/password + Google)", "status": "in_progress", "next_action": "import users once records confirmed"},
-    {"capability": "authorization", "source": "owner / agency role (admin, agent, viewer) / authorized viewer email / public", "outcome": "migrate as RLS", "status": "in_progress", "next_action": "verify"},
-    {"capability": "legal document file bytes", "source": "Django media/legal_documents", "outcome": "migrate to Cloud storage", "status": "pending", "next_action": "no files in archive (0 rows); none to copy"},
-    {"capability": "Mapbox (maps, directions, geocoding, terrain)", "source": "VITE_MAPBOX_TOKEN / MAPBOX_API_KEY", "outcome": "preserve", "status": "pending", "next_action": "user adds Mapbox public token"},
-    {"capability": "Google Maps street view", "source": "VITE_GOOGLE_MAPS_API_KEY", "outcome": "preserve", "status": "pending", "next_action": "optional key from user"},
-    {"capability": "PDF reports (Celery + WeasyPrint)", "source": "reports app", "outcome": "recreate in browser", "status": "in_progress", "next_action": "verify"},
-    {"capability": "share links + public view", "source": "sharing app", "outcome": "migrate", "status": "in_progress", "next_action": "verify"},
-    {"capability": "background metadata enrichment (Celery)", "source": "lands/tasks.py", "outcome": "replace with server function after save", "status": "in_progress", "next_action": "verify with Mapbox token"},
-    {"capability": "polygon history, activity log, view analytics", "source": "signals/views", "outcome": "database triggers + function", "status": "in_progress", "next_action": "verify"},
-    {"capability": "GeoJSON/KML uploads API", "source": "uploads app", "outcome": "not reachable from the UI", "status": "pending", "next_action": "confirm with user"},
-    {"capability": "PWA service worker", "source": "vite-plugin-pwa", "outcome": "dropped for now (breaks editor preview); offline queue kept", "status": "pending", "next_action": "confirm with user"},
-    {"capability": "Django admin", "source": "django.contrib.admin", "outcome": "replaced by Cloud backend view", "status": "pending", "next_action": "accept"},
-    {"capability": "cutover", "source": "", "outcome": "", "status": "pending", "next_action": "publish"},
-    {"capability": "verification", "source": "", "outcome": "", "status": "pending", "next_action": "run checks"}
-  ]
+ "source": "code-archive (LandLocator: Django REST + React/Vite)",
+ "capabilities": [
+  {
+   "capability": "frontend code (map, lands, beacons, agency portal, dashboard)",
+   "source": "frontend/src",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "none"
+  },
+  {
+   "capability": "schema",
+   "source": "Django models (lands, agencies, sharing, reports, polygons, analytics)",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "none"
+  },
+  {
+   "capability": "records",
+   "source": "backend/db.sqlite3 (3 lands, 5 users, 1 agency) - looks like local dev data",
+   "outcome": "migrate",
+   "status": "pending",
+   "next_action": "ask user whether to import or provide production exports"
+  },
+  {
+   "capability": "auth identities",
+   "source": "Django CustomUser + JWT",
+   "outcome": "migrate to Lovable Cloud auth (email/password + Google)",
+   "status": "implemented",
+   "next_action": "import old users after records decision; first login uses \"Forgot password\" email verification"
+  },
+  {
+   "capability": "authorization",
+   "source": "owner / agency role (admin, agent, viewer) / authorized viewer email / public",
+   "outcome": "migrate as RLS",
+   "status": "verified",
+   "next_action": "tested owner/other/agent/admin/authorized viewer rules"
+  },
+  {
+   "capability": "legal document file bytes",
+   "source": "Django media/legal_documents",
+   "outcome": "migrate to Cloud storage",
+   "status": "not_applicable",
+   "next_action": "archive had 0 documents; storage bucket ready"
+  },
+  {
+   "capability": "Mapbox (maps, directions, geocoding, terrain)",
+   "source": "VITE_MAPBOX_TOKEN / MAPBOX_API_KEY",
+   "outcome": "preserve",
+   "status": "pending",
+   "next_action": "user adds Mapbox public token"
+  },
+  {
+   "capability": "Google Maps street view",
+   "source": "VITE_GOOGLE_MAPS_API_KEY",
+   "outcome": "preserve",
+   "status": "pending",
+   "next_action": "optional key from user"
+  },
+  {
+   "capability": "PDF reports (Celery + WeasyPrint)",
+   "source": "reports app",
+   "outcome": "recreate in browser",
+   "status": "implemented",
+   "next_action": "verify after Mapbox token"
+  },
+  {
+   "capability": "share links + public view",
+   "source": "sharing app",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "anon view tested"
+  },
+  {
+   "capability": "background metadata enrichment (Celery)",
+   "source": "lands/tasks.py",
+   "outcome": "replace with server function after save",
+   "status": "implemented",
+   "next_action": "needs Mapbox token"
+  },
+  {
+   "capability": "polygon history, activity log, view analytics",
+   "source": "signals/views",
+   "outcome": "database triggers + function",
+   "status": "verified",
+   "next_action": "none"
+  },
+  {
+   "capability": "GeoJSON/KML uploads API",
+   "source": "uploads app",
+   "outcome": "not reachable from the UI",
+   "status": "pending",
+   "next_action": "confirm with user"
+  },
+  {
+   "capability": "PWA service worker",
+   "source": "vite-plugin-pwa",
+   "outcome": "dropped for now (breaks editor preview); offline queue kept",
+   "status": "pending",
+   "next_action": "confirm with user"
+  },
+  {
+   "capability": "Django admin",
+   "source": "django.contrib.admin",
+   "outcome": "replaced by Cloud backend view",
+   "status": "pending",
+   "next_action": "accept"
+  },
+  {
+   "capability": "cutover",
+   "source": "",
+   "outcome": "",
+   "status": "pending",
+   "next_action": "publish"
+  },
+  {
+   "capability": "verification",
+   "source": "",
+   "outcome": "",
+   "status": "pending",
+   "next_action": "run checks"
+  }
+ ]
 }
