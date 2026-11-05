@@ -1,142 +1,113 @@
 import { useNavigate } from '@/lib/router-compat'
 import { useAuthStore } from '@/stores/auth.store'
-import { Map, LogOut, MapPin, FileText, BarChart3, User, Check, Building2 } from 'lucide-react'
+import { useLands } from '@/hooks/useLands'
+import { Map, MapPinned, Building2, PenLine, CheckCircle2, Clock, Ruler, ArrowRight } from 'lucide-react'
 
 export const ProtectedDashboard = () => {
   const navigate = useNavigate()
-  const { user, logout } = useAuthStore()
+  const { user } = useAuthStore()
+  const { data: lands = [], isLoading } = useLands()
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-  }
+  const verified = lands.filter((l: any) => l.verification_status === 'verified').length
+  const pending = lands.filter((l: any) => !l.verification_status || l.verification_status === 'pending').length
+  const hectares = lands.reduce((s: number, l: any) => s + (l.area_hectares ?? (l.area_sqm || 0) / 10000), 0)
+  const recent = [...lands].sort((a: any, b: any) => +new Date(b.created_at) - +new Date(a.created_at)).slice(0, 5)
 
-  const navItems = [
-    { icon: Map, label: 'Interactive Map', desc: 'Draw polygons and search locations', path: '/map' },
-    { icon: MapPin, label: 'Saved Locations', desc: 'View all your saved lands', path: '/lands' },
-    { icon: Building2, label: 'Agency Portal', desc: 'Manage your agency land archive', path: '/agency' },
-    { icon: FileText, label: 'Reports', desc: 'Generate PDF reports', path: '/lands' },
+  const stats = [
+    { label: 'Total lands', value: lands.length, icon: MapPinned },
+    { label: 'Verified', value: verified, icon: CheckCircle2 },
+    { label: 'Pending review', value: pending, icon: Clock },
+    { label: 'Total area', value: `${hectares.toFixed(2)} ha`, icon: Ruler },
   ]
 
+  const name = user?.email?.split('@')[0]
+
   return (
-    <div className="dashboard-container">
-      {/* Navbar */}
-      <nav className="dashboard-navbar bg-white border-b border-slate-200 py-4 px-6">
-        <div className="dashboard-navbar-content flex justify-between items-center max-w-7xl mx-auto">
-          <div className="dashboard-navbar-logo flex items-center gap-8">
-            <h1 className="dashboard-navbar-title flex items-center gap-2 text-teal-700 font-bold text-xl">
-              <Map size={28} />
-              Land Locator
-            </h1>
-            <div className="dashboard-navbar-links flex items-center gap-1">
-              <button type="button" onClick={() => navigate('/map')} className="dashboard-navbar-link px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-teal-700 transition-all">
-                Map
-              </button>
-              <button type="button" onClick={() => navigate('/lands')} className="dashboard-navbar-link px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-teal-700 transition-all">
-                Locations
-              </button>
-              <button type="button" onClick={() => navigate('/agency')} className="dashboard-navbar-link px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-teal-700 transition-all">
-                Agency
-              </button>
+    <div className="mx-auto w-full max-w-6xl px-5 py-8 md:px-8">
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">Welcome back{name ? `, ${name}` : ''}</h1>
+          <p className="mt-1 text-muted-foreground">Here's an overview of your land records.</p>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => navigate('/map')} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
+            <PenLine size={16} /> Draw new land
+          </button>
+          <button type="button" onClick={() => navigate('/lands')} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-accent">
+            View lands
+          </button>
+        </div>
+      </div>
+
+      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-xl border border-border bg-card p-5">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-sm font-medium">{s.label}</span>
+              <s.icon size={18} />
+            </div>
+            <div className="mt-3 font-heading text-2xl font-semibold tabular-nums text-foreground">
+              {isLoading ? <span className="inline-block h-7 w-12 animate-pulse rounded bg-muted" /> : s.value}
             </div>
           </div>
-          <div className="dashboard-navbar-actions flex items-center gap-4">
-            <span className="dashboard-navbar-user flex items-center gap-2 text-sm font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
-              <User size={14} />
-              {user?.email}
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="dashboard-navbar-logout flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-all"
-            >
-              <LogOut size={16} />
-              Logout
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="rounded-xl border border-border bg-card lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <h2 className="font-heading text-base font-semibold text-foreground">Recent lands</h2>
+            <button type="button" onClick={() => navigate('/lands')} className="text-sm font-medium text-primary hover:underline">See all</button>
+          </div>
+          {recent.length === 0 ? (
+            <div className="flex flex-col items-center px-5 py-12 text-center">
+              <MapPinned className="mb-3 text-muted-foreground" size={28} />
+              <p className="font-medium text-foreground">No lands yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">Open the map and draw your first boundary.</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {recent.map((l: any) => (
+                <li key={l.id}>
+                  <button type="button" onClick={() => navigate(`/lands/${l.id}`)} className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition hover:bg-accent/60">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><MapPinned size={16} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-foreground">{l.name || 'Untitled land'}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{l.human_readable_address || new Date(l.created_at).toLocaleDateString()}</span>
+                    </span>
+                    <StatusBadge status={l.verification_status} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-3">
+          {[
+            { icon: Map, title: 'Interactive map', desc: 'Draw, measure and search locations', path: '/map' },
+            { icon: MapPinned, title: 'My lands', desc: 'Reports, sharing and terrain', path: '/lands' },
+            { icon: Building2, title: 'Agency portal', desc: 'Members, records and verification', path: '/agency' },
+          ].map((q) => (
+            <button key={q.title} type="button" onClick={() => navigate(q.path)} className="group flex items-center gap-4 rounded-xl border border-border bg-card p-4 text-left transition hover:border-primary/40">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><q.icon size={18} /></span>
+              <span className="flex-1">
+                <span className="block font-medium text-foreground">{q.title}</span>
+                <span className="block text-xs text-muted-foreground">{q.desc}</span>
+              </span>
+              <ArrowRight size={16} className="text-muted-foreground transition group-hover:translate-x-0.5" />
             </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Main Content */}
-      <main className="dashboard-main bg-slate-50 min-h-[calc(100vh-73px)] p-8">
-        {/* Header */}
-        <div className="dashboard-header mb-10">
-          <h2 className="dashboard-heading text-3xl font-bold text-slate-900">
-            Welcome back!
-          </h2>
-          <p className="dashboard-subtitle text-slate-500 text-lg">Start by drawing on the map or managing your saved locations</p>
-        </div>
-
-        {/* Navigation Cards */}
-        <div className="dashboard-cards-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {navItems.map((item, idx) => {
-            const Icon = item.icon
-
-            return (
-              <div key={idx} className="dashboard-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer group" onClick={() => navigate(item.path)}>
-                <div className="dashboard-card-icon w-12 h-12 bg-teal-50 text-teal-700 rounded-xl flex items-center justify-center mb-4 group-hover:bg-teal-700 group-hover:text-white transition-all">
-                  <Icon size={24} />
-                </div>
-                <h2 className="dashboard-card-title text-xl font-bold text-slate-900 mb-2">{item.label}</h2>
-                <p className="dashboard-card-description text-slate-500 text-sm mb-6 leading-relaxed">{item.desc}</p>
-                <button type="button" className="dashboard-card-button w-full py-2 px-4 rounded-lg bg-teal-50 text-teal-700 font-semibold text-sm hover:bg-teal-700 hover:text-white transition-all flex items-center justify-center gap-2 active:scale-95">
-                  Go <span className="text-lg">→</span>
-                </button>
-              </div>
-            )
-          })}
-        </div>
-
-        {/* Features Section */}
-        <div className="dashboard-features bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
-          <h3 className="dashboard-features-title flex items-center gap-2 text-xl font-bold text-slate-900 mb-6">
-            <BarChart3 size={24} className="text-teal-700" />
-            Platform Features
-          </h3>
-          <div className="dashboard-features-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="dashboard-feature-item flex gap-4">
-              <div className="dashboard-feature-icon w-6 h-6 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center shrink-0">
-                <Check size={14} strokeWidth={3} />
-              </div>
-              <div className="dashboard-feature-content">
-                <h4 className="dashboard-feature-name font-bold text-slate-900 text-sm">Draw & Save Lands</h4>
-                <p className="dashboard-feature-description text-slate-500 text-xs leading-relaxed">Draw polygons on satellite map and save your land locations</p>
-              </div>
-            </div>
-            <div className="dashboard-feature-item flex gap-4">
-              <div className="dashboard-feature-icon w-6 h-6 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center shrink-0">
-                <Check size={14} strokeWidth={3} />
-              </div>
-              <div className="dashboard-feature-content">
-                <h4 className="dashboard-feature-name font-bold text-slate-900 text-sm">Generate Reports</h4>
-                <p className="dashboard-feature-description text-slate-500 text-xs leading-relaxed">Create beautiful PDF reports with land metrics</p>
-              </div>
-            </div>
-            <div className="dashboard-feature-item flex gap-4">
-              <div className="dashboard-feature-icon w-6 h-6 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center shrink-0">
-                <Check size={14} strokeWidth={3} />
-              </div>
-              <div className="dashboard-feature-content">
-                <h4 className="dashboard-feature-name font-bold text-slate-900 text-sm">Terrain Analysis</h4>
-                <p className="dashboard-feature-description text-slate-500 text-xs leading-relaxed">Analyze elevation data and terrain difficulty</p>
-              </div>
-            </div>
-            <div className="dashboard-feature-item flex gap-4">
-              <div className="dashboard-feature-icon w-6 h-6 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center shrink-0">
-                <Check size={14} strokeWidth={3} />
-              </div>
-              <div className="dashboard-feature-content">
-                <h4 className="dashboard-feature-name font-bold text-slate-900 text-sm">Share Locations</h4>
-                <p className="dashboard-feature-description text-slate-500 text-xs leading-relaxed">Create public share links with expiration dates</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
+          ))}
+        </section>
+      </div>
     </div>
   )
 }
 
+function StatusBadge({ status }: { status?: string }) {
+  const s = status || 'pending'
+  const cls = s === 'verified' ? 'bg-success/15 text-success' : s === 'rejected' ? 'bg-destructive/15 text-destructive' : 'bg-warning/15 text-warning'
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${cls}`}>{s}</span>
+}
+
 export default ProtectedDashboard
-
-
