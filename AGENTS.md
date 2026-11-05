@@ -8,3 +8,11 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Ported LandLocator screens live in `src/pages`, `src/components`, `src/hooks`, `src/stores`; routes in `src/routes` only wrap them with `clientPage()` so Mapbox/IndexedDB code loads in the browser only (these libraries break SSR).
+- `src/api/axios.ts` is a compatibility client that serves the old REST paths from Lovable Cloud; add new data access there or call the Cloud client directly — never reintroduce an HTTP backend.
+- Access control lives in database RLS (owner, agency role admin/agent/viewer, authorized-viewer email, public); UI checks are cosmetic.
+- Map keys come from server secrets via `getPublicMapConfig` into `src/lib/runtime-config.ts`, so they can be rotated without code changes.
+- Navigation in ported screens uses `src/lib/router-compat.tsx` (string paths on TanStack Router).
+- Legacy CSS (`src/legacy-styles`) is linked as plain stylesheets after Tailwind to keep the original look; TS strictness flags were relaxed to match the source project.

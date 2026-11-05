@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793868615915,
+      "tag": "0000_landlocator_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793868700907,
+      "tag": "0001_land_children_and_owner_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793869046837,
+      "tag": "0002_lands_owner_email_on_insert",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793869169954,
+      "tag": "0003_lands_select_policy_inline",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793869190166,
+      "tag": "0004_allow_view_counter",
+      "breakpoints": true
+    }
+  ]
+}
