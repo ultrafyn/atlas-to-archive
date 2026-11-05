@@ -9,6 +9,8 @@ import { useSyncOnReconnect } from '@/hooks/useSyncOnReconnect'
 import { NetworkBanner } from '@/components/shared/NetworkBanner'
 import { getPublicMapConfig } from '@/lib/geo.functions'
 import { setRuntimeConfig } from '@/lib/runtime-config'
+import { applyStoredTheme } from '@/hooks/useTheme'
+import { AppLayout } from '@/components/layout/AppLayout'
 
 export default function AppShell({ children, requireAuth = false }: { children: ReactNode; requireAuth?: boolean }) {
   const [configReady, setConfigReady] = useState(false)
@@ -17,9 +19,7 @@ export default function AppShell({ children, requireAuth = false }: { children: 
 
   useEffect(() => {
     initAuthListener()
-    try {
-      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
-    } catch { /* ignore */ }
+    applyStoredTheme()
     getPublicMapConfig()
       .then(setRuntimeConfig)
       .catch(() => {})
@@ -29,7 +29,7 @@ export default function AppShell({ children, requireAuth = false }: { children: 
   return (
     <>
       <NetworkBanner />
-      {configReady ? (requireAuth ? <RequireAuth>{children}</RequireAuth> : children) : <PageLoader />}
+      {configReady ? (requireAuth ? <RequireAuth><AppLayout>{children}</AppLayout></RequireAuth> : children) : <PageLoader />}
       <Toaster position="bottom-right" />
     </>
   )
@@ -39,7 +39,7 @@ export function PageLoader() {
   return (
     <div className="fixed inset-0 z-[100] bg-background flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-4 border-teal-200 border-t-teal-700 rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-muted border-t-primary rounded-full animate-spin" />
         <p className="text-muted-foreground font-medium">Loading LandLocator…</p>
       </div>
     </div>
