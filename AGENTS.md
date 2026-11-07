@@ -16,3 +16,5 @@
 - Map keys come from server secrets via `getPublicMapConfig` into `src/lib/runtime-config.ts`, so they can be rotated without code changes.
 - Navigation in ported screens uses `src/lib/router-compat.tsx` (string paths on TanStack Router).
 - Legacy CSS (`src/legacy-styles`) is linked as plain stylesheets after Tailwind to keep the original look; TS strictness flags were relaxed to match the source project.
+- Theme lives in `src/styles.css`: it overrides legacy `--color-*` tokens and remaps Tailwind teal/slate/gray scales (flipped under `.dark`), so un-rewritten legacy screens follow the current palette and dark mode.
+- Signed-in pages render inside `src/components/layout/AppLayout.tsx` (sidebar + top bar) via `AppShell`; auth pages use `AuthLayout`. Keep page-level navbars out of pages.
