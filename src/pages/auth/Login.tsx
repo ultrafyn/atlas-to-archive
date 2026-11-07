@@ -113,7 +113,7 @@ export default function Login() {
             if (result.redirected) return
             navigate('/dashboard')
           }}
-          className="w-full border border-slate-200 bg-white py-3 rounded-lg font-semibold text-slate-700 hover:bg-slate-50 transition-all"
+          style={{ padding: '0.75rem' }} className="w-full border border-slate-200 bg-white py-3 rounded-lg font-semibold text-slate-700 hover:bg-slate-50 transition-all"
         >
           Continue with Google
         </button>

@@ -4,7 +4,7 @@ import { Compass, ShieldCheck, Ruler, Share2 } from 'lucide-react'
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-screen w-full bg-background lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between" style={{ background: 'var(--gradient-hero)' }}>
+      <aside className="relative hidden overflow-hidden p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between" style={{ background: 'var(--gradient-hero)', padding: '3rem' }}>
         <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]" aria-hidden>
           <defs>
             <pattern id="contour" width="120" height="120" patternUnits="userSpaceOnUse">
@@ -20,7 +20,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <span className="font-heading text-lg font-semibold">LandLocator</span>
         </div>
         <div className="relative max-w-md">
-          <h2 className="font-heading text-4xl font-semibold leading-tight tracking-tight text-primary-foreground">Map, measure and verify land with confidence.</h2>
+          <h2 className="font-heading text-4xl font-semibold leading-tight tracking-tight" style={{ color: 'var(--primary-foreground)' }}>Map, measure and verify land with confidence.</h2>
           <ul className="mt-8 space-y-3 text-sm text-primary-foreground/85">
             <li className="flex items-center gap-3"><Ruler size={16} /> Precise boundaries, area and terrain</li>
             <li className="flex items-center gap-3"><ShieldCheck size={16} /> Agency verification workflow</li>
