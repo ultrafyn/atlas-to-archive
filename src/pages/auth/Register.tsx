@@ -86,7 +86,7 @@ export default function Register() {
 
   return (
     <AuthLayout>
-      <div className="w-full max-w-md transition-all">
+      <div className="auth-modern w-full max-w-md transition-all">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
