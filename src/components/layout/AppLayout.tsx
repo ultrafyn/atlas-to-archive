@@ -29,18 +29,18 @@ function AppSidebar() {
   const navigate = useNavigate()
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader>
+    <Sidebar collapsible="icon" className="workspace-chrome">
+      <SidebarHeader className="workspace-chrome px-3 py-5">
         <Link to="/dashboard" className="flex items-center gap-2.5 px-1.5 py-2 hover:no-underline">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
             <Compass className="h-4.5 w-4.5" />
           </span>
-          <span className="font-heading text-base font-semibold tracking-tight text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden">
+          <span className="font-heading text-base font-semibold text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden">
             LandLocator
           </span>
         </Link>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="workspace-chrome">
         <SidebarGroup>
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -59,7 +59,7 @@ function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="workspace-chrome p-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip={theme === 'dark' ? 'Light mode' : 'Dark mode'} onClick={toggle}>
@@ -88,11 +88,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const isMap = path.startsWith('/map')
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-svh w-full bg-background text-foreground">
+    <SidebarProvider className="workspace-frame">
+      <div className="workspace-frame flex min-h-svh w-full bg-background text-foreground">
         <AppSidebar />
         <SidebarInset className="min-w-0">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur">
+          <header className="workspace-chrome sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur">
             <SidebarTrigger />
             <nav className="flex items-center gap-2 text-sm">
               {crumbs.map((c, i) => (

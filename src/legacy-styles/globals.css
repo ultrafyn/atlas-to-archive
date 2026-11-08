@@ -1,5 +1,5 @@
 
-*:not(:where(.auth-modern, .auth-modern *)) {
+*:not(:where(.auth-modern, .auth-modern *, .dashboard-modern, .dashboard-modern *, .workspace-chrome, .workspace-chrome *, .workspace-frame)) {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
