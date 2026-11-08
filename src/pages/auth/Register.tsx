@@ -86,14 +86,14 @@ export default function Register() {
 
   return (
     <AuthLayout>
-      <div w-full max-w-md transition-all">
+      <div className="w-full max-w-md transition-all">
         {/* Header */}
-        <div text-center mb-8">
-          <div w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
             <UserPlus size={30} />
           </div>
-          <h1 font-heading text-3xl font-semibold text-foreground mb-2">Create your account</h1>
-          <p text-muted-foreground">Start mapping your land in minutes</p>
+          <h1 className="font-heading text-3xl font-semibold text-foreground mb-2">Create your account</h1>
+          <p className="text-muted-foreground">Start mapping your land in minutes</p>
         </div>
 
         {/* Social sign-up */}
@@ -102,7 +102,7 @@ export default function Register() {
             type="button"
             onClick={() => handleOAuth('google')}
             disabled={oauthLoading !== null}
-            className="w-full flex items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-white py-3 pl-3 pr-3 text-sm font-medium text-[#1F1F1F] transition-all hover:bg-slate-50 disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-white py-3 text-sm font-medium text-[#1F1F1F] transition-all hover:bg-slate-50 disabled:opacity-60"
           >
             <GoogleLogo />
             {oauthLoading === 'google' ? 'Connecting…' : 'Continue with Google'}
@@ -123,33 +123,33 @@ export default function Register() {
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        <form onSubmit={handleSubmit} space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name Inputs */}
-          <div grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div flex flex-col gap-1.5">
-              <label text-sm font-medium text-foreground">First Name</label>
-              <div relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">First Name</label>
+              <div className="relative">
                 <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   name="first_name"
                   value={formData.first_name}
                   onChange={handleChange}
-                  w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
+                  className="w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
                   placeholder="John"
                 />
               </div>
             </div>
-            <div flex flex-col gap-1.5">
-              <label text-sm font-medium text-foreground">Last Name</label>
-              <div relative">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">Last Name</label>
+              <div className="relative">
                 <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   name="last_name"
                   value={formData.last_name}
                   onChange={handleChange}
-                  w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
+                  className="w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
                   placeholder="Doe"
                 />
               </div>
@@ -157,9 +157,9 @@ export default function Register() {
           </div>
 
           {/* Email Input */}
-          <div flex flex-col gap-1.5">
-            <label text-sm font-medium text-foreground">Email Address</label>
-            <div relative">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">Email Address</label>
+            <div className="relative">
               <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="email"
@@ -167,16 +167,16 @@ export default function Register() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
+                className="w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
                 placeholder="your@email.com"
               />
             </div>
           </div>
 
           {/* Password Input */}
-          <div flex flex-col gap-1.5">
-            <label text-sm font-medium text-foreground">Password</label>
-            <div relative">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">Password</label>
+            <div className="relative">
               <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="password"
@@ -184,16 +184,16 @@ export default function Register() {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
+                className="w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
                 placeholder="••••••••"
               />
             </div>
           </div>
 
           {/* Confirm Password Input */}
-          <div flex flex-col gap-1.5">
-            <label text-sm font-medium text-foreground">Confirm Password</label>
-            <div relative">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">Confirm Password</label>
+            <div className="relative">
               <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="password"
@@ -201,7 +201,7 @@ export default function Register() {
                 value={formData.password_confirm}
                 onChange={handleChange}
                 required
-                w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
+                className="w-full bg-card border border-input pl-10 pr-4 py-2 rounded-lg text-foreground focus:ring-2 focus:ring-primary outline-none transition-all"
                 placeholder="••••••••"
               />
             </div>
@@ -211,11 +211,11 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            w-full bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
+            className="w-full bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
           >
             {loading ? (
               <>
-                <div animate-spin h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" />
+                <div className="animate-spin h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" />
                 Creating account...
               </>
             ) : (
@@ -228,15 +228,15 @@ export default function Register() {
         </form>
 
         {/* Login Link */}
-        <p text-center text-muted-foreground text-sm mt-6">
+        <p className="text-center text-muted-foreground text-sm mt-6">
           Already have an account?{' '}
-          <Link to="/login" text-primary font-semibold hover:underline">
+          <Link to="/login" className="text-primary font-semibold hover:underline">
             Log in here
           </Link>
         </p>
 
         {/* Info */}
-        <div bg-card border border-border p-4 rounded-lg mt-8 space-y-2">
+        <div className="bg-card border border-border p-4 rounded-lg mt-8 space-y-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Check size={14} className="text-primary" /> Secure registration with encrypted passwords
           </div>
