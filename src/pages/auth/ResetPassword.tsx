@@ -23,7 +23,7 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout>
-      <form onSubmit={submit} className="w-full max-w-md space-y-4">
+      <form onSubmit={submit} className="auth-modern w-full max-w-md space-y-4">
         <h1 className="text-2xl font-bold text-slate-900">Choose a new password</h1>
         <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" className="w-full px-4 py-3 bg-card border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-700 outline-none" />
         <input type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm password" className="w-full px-4 py-3 bg-card border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-700 outline-none" />
