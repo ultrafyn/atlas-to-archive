@@ -23,7 +23,7 @@ export const ProtectedDashboard = () => {
 
   return (
     <div className="dashboard-modern mx-auto w-full max-w-7xl px-5 py-8 font-sans tracking-normal sm:px-8 lg:px-10">
-      <div className="mb-8 flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+      <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Your workspace</p>
           <h1 className="font-heading text-3xl font-semibold leading-tight text-foreground">Land overview</h1>
@@ -37,7 +37,7 @@ export const ProtectedDashboard = () => {
 
       {isError && <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-foreground"><AlertCircle className="size-5 text-destructive" /><span className="flex-1">Your land records couldn’t be loaded.</span><Button variant="outline" size="sm" onClick={() => void refetch()}><RefreshCw /> Retry</Button></div>}
 
-      <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+      <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-lg border border-border bg-card p-4 sm:p-5">
             <span className={`mb-4 flex size-9 items-center justify-center rounded-md ${s.color}`}><s.icon size={18} /></span>
@@ -49,7 +49,7 @@ export const ProtectedDashboard = () => {
         ))}
       </div>
 
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
         <section className="min-w-0">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="font-heading text-xl font-semibold text-foreground">Recent lands</h2>
@@ -63,7 +63,7 @@ export const ProtectedDashboard = () => {
             </div>
           ) : <div className="border-t border-border">
             {recent.map((land) => <Button key={land.id ?? land.localId} variant="ghost" onClick={() => navigate(`/lands/${land.id}`)} className="h-auto w-full justify-start gap-4 whitespace-normal rounded-none border-b border-border px-0 py-5 text-left hover:bg-accent/40 sm:px-2">
-              <BoundaryPreview polygon={land.polygon} />
+              <span className="size-16 shrink-0 [&_svg]:size-16"><BoundaryPreview polygon={land.polygon} /></span>
               <span className="min-w-0 flex-1">
                 <span className="mb-1 block truncate text-base font-semibold text-foreground">{land.title || 'Untitled land'}</span>
                 <span className="mb-2 block truncate text-xs font-normal text-muted-foreground">{land.human_readable_address || 'Address unavailable'}</span>
@@ -73,7 +73,7 @@ export const ProtectedDashboard = () => {
             </Button>)}
           </div>}
         </section>
-        <aside className="min-w-0 border-t border-border pt-6 xl:border-t-0 xl:border-l xl:pl-7 xl:pt-0">
+        <aside className="min-w-0 border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pl-7 lg:pt-0">
           <h2 className="mb-5 font-heading text-xl font-semibold text-foreground">Verification</h2>
           <div className="mb-6 flex items-baseline gap-2"><span className="font-heading text-3xl font-semibold tabular-nums text-foreground">{isLoading || isError ? '—' : lands.length ? Math.round(verified / lands.length * 100) : 0}%</span><span className="text-sm text-muted-foreground">verified</span></div>
           <div className="space-y-4 text-sm">
