@@ -7285,3 +7285,9 @@ body {
   }
 }
 
+
+/* Inside the signed-in workspace, keep the map search below the top bar */
+.workspace-frame .floating-search-bar { top: calc(3.5rem + 12px); }
+@media (min-width: 768px) {
+  .workspace-frame .floating-search-bar { left: calc(50% + var(--sidebar-width, 16rem) / 2); }
+}

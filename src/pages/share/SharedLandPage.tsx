@@ -2,14 +2,41 @@ import { useParams } from '@/lib/router-compat'
 import { useViewSharedLocation } from '@/api/sharing.api'
 import { VerificationBadge } from '@/components/shared/VerificationBadge'
 import { LandMapViewer } from '@/components/lands/LandMapViewer'
+import { Link2Off } from 'lucide-react'
+
+function StateScreen({ title, body }: { title: string; body?: string }) {
+  return (
+    <div className="dashboard-modern min-h-screen bg-background flex items-center justify-center p-6">
+      <div className="max-w-sm w-full rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+        {body && (
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-primary">
+            <Link2Off size={26} />
+          </div>
+        )}
+        <h1 className="font-heading text-xl font-semibold text-foreground">{title}</h1>
+        {body && <p className="mt-2 text-sm text-muted-foreground">{body}</p>}
+        {body && (
+          <a href="/" className="mt-6 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+            Go to LandLocator
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default function SharedLandPage() {
   const { token } = useParams<{ token: string }>()
   const { data, isLoading, error } = useViewSharedLocation(token ?? '')
 
-  if (isLoading) return <p className="p-8 text-center text-slate-500">Loading shared land…</p>
+  if (isLoading) return <StateScreen title="Loading shared land…" />
   if (error || !data) {
-    return <p className="p-8 text-center text-slate-700">{(error as Error)?.message || 'This link is not available.'}</p>
+    return (
+      <StateScreen
+        title="This link isn't available"
+        body="It may have expired or been turned off by the owner. Ask them to share a new link."
+      />
+    )
   }
   const land = data.location
   return (
