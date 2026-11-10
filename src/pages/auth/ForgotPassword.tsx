@@ -23,7 +23,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout>
-      <div className="w-full max-w-md">
+      <div className="auth-modern w-full max-w-md">
         <div className="text-center mb-6">
           <div className="w-16 h-16 bg-teal-50 text-teal-700 rounded-full flex items-center justify-center mx-auto mb-4">
             <KeyRound size={30} />
