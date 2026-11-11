@@ -57,7 +57,7 @@ export const useDirectionsToLocation = () => {
         }
       } catch (error) {
         const message =
-          error instanceof GeolocationPositionError
+          typeof error === 'object' && error !== null && 'code' in error && 'PERMISSION_DENIED' in error
             ? 'Unable to get your current location. Please enable location services.'
             : error instanceof Error
               ? error.message

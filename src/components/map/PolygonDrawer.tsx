@@ -23,7 +23,7 @@ type DrawHandler = (() => void) | null
 
 export const PolygonDrawer = ({ map, disabled = false }: PolygonDrawerProps) => {
   const drawRef = useRef<MapboxDraw | null>(null)
-  const { setCurrentPolygon } = usePolygonStore()
+  const { setCurrentPolygon, currentPolygon, clearCurrentPolygon } = usePolygonStore()
   const handlersRef = useRef<{ create: DrawHandler; update: DrawHandler; delete: DrawHandler }>({
     create: null,
     update: null,
@@ -35,12 +35,10 @@ export const PolygonDrawer = ({ map, disabled = false }: PolygonDrawerProps) => 
 
     try {
       const draw = new MapboxDraw({
-        displayControlsDefault: true,
+        displayControlsDefault: false,
         controls: {
           polygon: true,
           trash: true,
-          combine_features: true,
-          uncombine_features: true
         },
       })
 
@@ -54,7 +52,7 @@ export const PolygonDrawer = ({ map, disabled = false }: PolygonDrawerProps) => 
         if (polygons.length > 0) {
           const polygon = polygons[0] as any
           console.log('📦 [Drawer] Setting polygon with', polygon.geometry.coordinates.length, 'rings')
-          setCurrentPolygon(polygons[0] as Feature<Polygon>)
+          setCurrentPolygon(polygons[polygons.length - 1] as Feature<Polygon>)
         } else {
           console.warn('⚠️ [Drawer] No polygons found in draw state')
         }
@@ -63,12 +61,7 @@ export const PolygonDrawer = ({ map, disabled = false }: PolygonDrawerProps) => 
       const onDrawCreate = () => updateDrawing()
       const onDrawUpdate = () => updateDrawing()
       const onDrawDelete = () => {
-        const emptyPolygon: Feature<Polygon> = {
-          type: 'Feature',
-          geometry: { type: 'Polygon', coordinates: [] },
-          properties: {}
-        }
-        setCurrentPolygon(emptyPolygon)
+        clearCurrentPolygon()
       }
 
       handlersRef.current = { create: onDrawCreate, update: onDrawUpdate, delete: onDrawDelete }
@@ -98,7 +91,11 @@ export const PolygonDrawer = ({ map, disabled = false }: PolygonDrawerProps) => 
         console.warn('Error cleaning up polygon drawer listeners:', error)
       }
     }
-  }, [map, setCurrentPolygon, disabled])
+  }, [map, setCurrentPolygon, clearCurrentPolygon, disabled])
+
+  useEffect(() => {
+    if (!currentPolygon) drawRef.current?.deleteAll()
+  }, [currentPolygon])
 
   return null
 }
