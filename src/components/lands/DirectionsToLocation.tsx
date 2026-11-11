@@ -85,6 +85,7 @@ export const DirectionsToLocation = ({
     setStartLabel('')
     setCurrentPos(null)
     stopTracking()
+    useDirectionsStore.getState().reset()
   }
 
   // Sync current position to directions store for map flyTo

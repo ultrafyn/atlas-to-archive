@@ -61,16 +61,8 @@ export const useCreateLand = () => {
         return { localId, ...data }
       }
 
-      try {
-        const response = await apiClient.post('/api/lands/', data)
-        console.log('🟢 [API] Response received:', response.status)
-        return response.data
-      } catch (error) {
-        console.error('🔴 [API] Request failed:', error)
-        const localId = await syncService.addPending(cleanData)
-        console.log('💾 [Fallback] Saved to local storage:', localId)
-        return { localId, ...data }
-      }
+      const response = await apiClient.post('/api/lands/', data)
+      return response.data
     },
     onSuccess: (data: any) => {
       console.log('✅ [Mutation] Success:', data.id || data.localId)

@@ -27,17 +27,18 @@ export const LocationDetailsBottomSheet = () => {
   const setMode = useDirectionsStore((state) => state.setMode)
 
   const getDirections = useGetDirections()
+  const calculateDirections = getDirections.mutate
 
   // Auto-calculate route whenever start, end, or profile changes
   useEffect(() => {
     if (startPoint && endPoint) {
-      getDirections.mutate({ start: startPoint, end: endPoint, profile }, {
+      calculateDirections({ start: startPoint, end: endPoint, profile }, {
         onSuccess: () => setMode('route-ready')
       })
     } else {
       setMode('select-start')
     }
-  }, [startPoint, endPoint, profile, getDirections, setMode])
+  }, [startPoint, endPoint, profile, calculateDirections, setMode])
 
   // Seed the destination from the searched place; the user can change it.
   const searchKey = lastSearch ? lastSearch.coordinates.join(',') : ''
