@@ -1,5 +1,6 @@
 import apiClient from './axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 export interface Report {
   id: number;
@@ -44,6 +45,7 @@ export const useGenerateReport = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reports'] });
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 };
 
@@ -58,7 +60,8 @@ export const useReportStatus = (reportId: number | null) => {
   return useQuery<Report>({
     queryKey: ['report', reportId, 'status'],
     queryFn: async () => {
-      const response = await reportsAPI.getReportStatus(reportId!);
+      if (reportId === null) throw new Error('No report selected');
+      const response = await reportsAPI.getReportStatus(reportId);
       return response.data as Report;
     },
     enabled: reportId !== null,
@@ -84,6 +87,8 @@ export const useDownloadReport = () => {
       document.body.appendChild(link);
       link.click();
       link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 };

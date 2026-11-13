@@ -19,3 +19,5 @@
 - Theme lives in `src/styles.css`: it overrides legacy `--color-*` tokens and remaps Tailwind teal/slate/gray scales (flipped under `.dark`), so un-rewritten legacy screens follow the current palette and dark mode.
 - Signed-in pages render inside `src/components/layout/AppLayout.tsx` (sidebar + top bar) via `AppShell`; auth pages use `AuthLayout`. Keep page-level navbars out of pages.
 - Modern dashboard and workspace chrome opt out of legacy resets and typography through scoped marker classes; do not exempt ported page bodies, which still depend on legacy styling.
+- Mapbox geocoding, terrain and directions run through authenticated server functions and the connector gateway; only map rendering uses the public browser token, so private credentials never reach the browser.
+- PDF reports use a dedicated client-safe generator with pagination and boundary coordinates, so long records do not silently lose content.

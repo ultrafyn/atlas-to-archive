@@ -18,6 +18,9 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
   const isDirectionsEnabled = useDirectionsStore((state) => state.isEnabled)
   const directionsMode = useDirectionsStore((state) => state.mode)
   const currentUserPosition = useDirectionsStore((state) => state.currentUserPosition)
+  const route = useDirectionsStore(state => state.route)
+  const startPoint = useDirectionsStore(state => state.startPoint)
+  const endPoint = useDirectionsStore(state => state.endPoint)
 
   useEffect(() => {
     if (!mapContainer.current || initialized.current) return
@@ -248,12 +251,14 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
   useEffect(() => {
     if (!map.current || !initialized.current) return
 
-    const route = useDirectionsStore.getState().route
-    const startPoint = useDirectionsStore.getState().startPoint
-    const endPoint = useDirectionsStore.getState().endPoint
-
     // Update route line
     if (route?.geometry) {
+      const coordinates = route.geometry.coordinates
+      if (coordinates.length) {
+        const bounds = new mapboxgl.LngLatBounds()
+        coordinates.forEach(point => bounds.extend(point))
+        map.current.fitBounds(bounds, { padding: 100, maxZoom: 16 })
+      }
       (map.current.getSource('directions-route') as mapboxgl.GeoJSONSource)?.setData({
         type: 'FeatureCollection',
         features: [
@@ -308,7 +313,7 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
         features: [],
       })
     }
-  })
+  }, [route, startPoint, endPoint])
 
   // Fly to user location when tracking starts
   useEffect(() => {

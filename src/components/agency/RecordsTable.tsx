@@ -11,11 +11,13 @@ interface Props {
   onSearch: (value: string) => void
   onAddRecord: () => void
   canEdit: boolean
+  onVerify?: (id: number, status: string) => void
+  verifying?: boolean
 }
 
 type SortKey = 'file_number' | 'owner_name' | 'title' | 'area_hectares' | 'updated_at'
 
-export function RecordsTable({ records, isLoading, search, onSearch, onAddRecord, canEdit }: Props) {
+export function RecordsTable({ records, isLoading, search, onSearch, onAddRecord, canEdit, onVerify, verifying }: Props) {
   const navigate = useNavigate()
   const [sortKey, setSortKey] = useState<SortKey>('updated_at')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
@@ -109,7 +111,16 @@ export function RecordsTable({ records, isLoading, search, onSearch, onAddRecord
                   <td className="records-th-numeric records-cell-mono px-4 py-3 text-slate-600">
                     {(r.area_hectares ?? r.area_sqm / 10000).toFixed(2)}
                   </td>
-                  <td className="px-4 py-3"><VerificationBadge status={r.verification_status} /></td>
+                  <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                    {onVerify ? (
+                      <select aria-label={`Verification for ${r.title}`} value={r.verification_status || 'pending'} disabled={verifying} onChange={e => onVerify(r.id, e.target.value)} className="member-role-select">
+                        <option value="pending">Pending Review</option>
+                        <option value="verified">Verified</option>
+                        <option value="unverified">Unverified</option>
+                        <option value="reported">User Reported</option>
+                      </select>
+                    ) : <VerificationBadge status={r.verification_status} />}
+                  </td>
                   <td className="records-th-numeric px-4 py-3">
                     <span className="records-doc-count inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-medium">
                       <FileText size={12} />

@@ -16,6 +16,9 @@ const TERRAIN_COLORS: Record<string, string> = {
   flat: 'terrain-flat',
   moderate: 'terrain-moderate',
   steep: 'terrain-steep',
+  rolling: 'terrain-moderate',
+  hilly: 'terrain-steep',
+  mountainous: 'terrain-steep',
 }
 
 const LAND_USE_COLORS: Record<string, string> = {
@@ -101,7 +104,7 @@ export const LocationMetadata = ({
           <div className="location-metadata-item">
             <span className="location-metadata-label">Elevation</span>
             <span className="location-metadata-value">
-              {elevation !== undefined && elevation !== null && elevation !== 0 ? `${elevation.toFixed(0)} m` : (elevation === 0 ? '0 m' : 'Not set')}
+              {elevation !== undefined && elevation !== null && (elevation !== 0 || terrainDifficulty) ? `${elevation.toFixed(0)} m` : 'Not set'}
             </span>
           </div>
           <div className="location-metadata-item">

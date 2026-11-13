@@ -6,6 +6,9 @@ import { RecordsTable } from '@/components/agency/RecordsTable'
 import { MembersPanel } from '@/components/agency/MembersPanel'
 import { AddRecordDialog } from '@/components/agency/AddRecordDialog'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import apiClient from '@/api/axios'
+import { toast } from 'sonner'
 
 type Tab = 'records' | 'members'
 
@@ -144,7 +147,7 @@ function AgencyPortalContent() {
         </header>
 
         {tab === 'records' ? (
-          <RecordsView agencyId={active.id} search={search} setSearch={setSearch} canEdit={canEdit} onAdd={() => setShowAdd(true)} />
+          <RecordsView agencyId={active.id} search={search} setSearch={setSearch} canEdit={canEdit} isAdmin={isAdmin} onAdd={() => setShowAdd(true)} />
         ) : (
           <MembersPanel agencyId={active.id} isAdmin={isAdmin} />
         )}
@@ -160,15 +163,27 @@ function RecordsView({
   search,
   setSearch,
   canEdit,
+  isAdmin,
   onAdd,
 }: {
   agencyId: number
   search: string
   setSearch: (v: string) => void
   canEdit: boolean
+  isAdmin: boolean
   onAdd: () => void
 }) {
   const { data: records, isLoading } = useAgencyRecords(agencyId, search)
+  const queryClient = useQueryClient()
+  const verify = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: string }) => apiClient.patch(`/api/lands/${id}/`, { verification_status: status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agency-records', agencyId] })
+      queryClient.invalidateQueries({ queryKey: ['lands'] })
+      toast.success('Verification updated')
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
   return (
     <RecordsTable
       records={records || []}
@@ -177,6 +192,8 @@ function RecordsView({
       onSearch={setSearch}
       onAddRecord={onAdd}
       canEdit={canEdit}
+      onVerify={isAdmin ? (id, status) => verify.mutate({ id, status }) : undefined}
+      verifying={verify.isPending}
     />
   )
 }

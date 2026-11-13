@@ -2,8 +2,8 @@
 // (e.g. apiClient.get('/api/lands/')). Each path is served here by Lovable Cloud
 // (database, storage, server functions) with access enforced by row-level security.
 import { supabase } from '@/integrations/supabase/client'
-import { analyzeTerrain } from '@/lib/geo.functions'
-import { getMapboxToken } from '@/lib/runtime-config'
+import { analyzeTerrain, reverseGeocode } from '@/lib/geo.functions'
+import { toast } from 'sonner'
 import { booleanIntersects } from '@turf/turf'
 
 export class ApiError extends Error {
@@ -76,24 +76,28 @@ async function shapeDoc(d: any) {
 
 /** Fills address/elevation/terrain after a save (replaces the old background task). */
 async function enrichLand(id: number, row: any) {
-  try {
-    const patch: Record<string, unknown> = {}
-    const token = getMapboxToken()
-    if (!row.human_readable_address && token && row.center_lat && row.center_lon) {
-      const r = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${row.center_lon},${row.center_lat}.json?access_token=${token}&types=neighborhood,locality,place,district,region,country`)
-      const j = await r.json()
-      if (j.features?.[0]?.place_name) patch.human_readable_address = j.features[0].place_name
-    }
-    const ring = ringOf(row.polygon)
-    if (ring.length && (!row.elevation_m || !row.terrain_difficulty)) {
-      const t = await analyzeTerrain({ data: { coordinates: ring.slice(0, 200) } })
-      patch.elevation_m = Math.round(t.elevation_stats.avg * 10) / 10
-      patch.terrain_difficulty = t.terrain_difficulty
-    }
-    if (Object.keys(patch).length) await supabase.from('lands').update(patch as never).eq('id', id)
-  } catch (e) {
-    console.warn('Land metadata enrichment skipped', e)
+  const patch: Record<string, unknown> = {}
+  const warnings: string[] = []
+  if (!row.human_readable_address) {
+    try {
+      const address = await reverseGeocode({ data: { longitude: row.center_lon, latitude: row.center_lat } })
+      if (address) patch.human_readable_address = address
+    } catch (error) { console.warn('Address lookup failed', error); warnings.push('address') }
   }
+  const ring = ringOf(row.polygon)
+  if (ring.length && (!row.elevation_m || !row.terrain_difficulty)) {
+    try {
+      const terrain = await analyzeTerrain({ data: { coordinates: ring.slice(0, 200) } })
+      patch.elevation_m = Math.round(terrain.elevation_stats.avg * 10) / 10
+      patch.terrain_difficulty = terrain.terrain_difficulty
+    } catch (error) { console.warn('Terrain lookup failed', error); warnings.push('elevation and terrain') }
+  }
+  if (Object.keys(patch).length) {
+    const update = await supabase.from('lands').update(patch as never).eq('id', id)
+    if (update.error) warnings.push('automatic details')
+  }
+  if (warnings.length) toast.warning(`Land saved, but ${warnings.join(' / ')} could not be filled in.`)
+  return { ...row, ...patch }
 }
 
 async function currentUser() {
@@ -103,40 +107,8 @@ async function currentUser() {
 }
 
 async function buildReportPdf(land: any) {
-  const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF()
-  doc.setFontSize(20)
-  doc.text('Land Report', 14, 20)
-  doc.setFontSize(14)
-  doc.text(String(land.title), 14, 32)
-  doc.setFontSize(11)
-  const rows: [string, string][] = [
-    ['Address', land.human_readable_address || '-'],
-    ['Area', `${Number(land.area_sqm).toFixed(0)} m² · ${land.area_hectares} ha · ${land.area_acres} acres`],
-    ['Centre', `${Number(land.center_lat).toFixed(6)}, ${Number(land.center_lon).toFixed(6)}`],
-    ['Elevation', land.elevation_m ? `${land.elevation_m} m` : '-'],
-    ['Terrain', land.terrain_difficulty || '-'],
-    ['Land use', land.primary_land_use || '-'],
-    ['Verification', LABELS[land.verification_status] ?? land.verification_status],
-    ['Registration ID', land.government_registration_id || '-'],
-    ['File number', land.file_number || '-'],
-    ['Owner (deed)', land.owner_name || '-'],
-  ]
-  let y = 46
-  for (const [k, v] of rows) {
-    doc.setFont('helvetica', 'bold'); doc.text(k, 14, y)
-    doc.setFont('helvetica', 'normal'); doc.text(doc.splitTextToSize(v, 130), 60, y)
-    y += 9
-  }
-  if (land.description) { y += 4; doc.setFont('helvetica', 'bold'); doc.text('Description', 14, y); y += 7; doc.setFont('helvetica', 'normal'); doc.text(doc.splitTextToSize(land.description, 180), 14, y); y += 20 }
-  const ring = ringOf(land.polygon)
-  if (ring.length) {
-    doc.setFont('helvetica', 'bold'); doc.text('Boundary vertices', 14, y); y += 7; doc.setFont('helvetica', 'normal')
-    ring.slice(0, 25).forEach(([lon, lat], i) => { doc.text(`${i + 1}.  ${lat.toFixed(6)}, ${lon.toFixed(6)}`, 14, y); y += 6 })
-  }
-  doc.setFontSize(8)
-  doc.text(`Generated ${new Date().toLocaleString()} by LandLocator`, 14, 288)
-  return doc.output('blob')
+  const { createLandReport } = await import('@/lib/land-report')
+  return createLandReport(shapeLand(land), ringOf(land.polygon)).output('blob')
 }
 
 function shapeLink(l: any) {
@@ -172,8 +144,8 @@ async function handle(method: string, url: string, body?: any, opts: Opts = {}):
       if (method === 'POST') {
         const user = await currentUser()
         const row = check(await supabase.from('lands').insert({ ...landPayload(body), owner_id: user.id } as any).select(LAND_SELECT).single())
-        void enrichLand(row.id, row)
-        return ok(shapeLand(row), 201)
+        const enriched = await enrichLand(row.id, row)
+        return ok(shapeLand(enriched), 201)
       }
     }
     const id = num(seg[1])
@@ -226,10 +198,15 @@ async function handle(method: string, url: string, body?: any, opts: Opts = {}):
         const storagePath = `${id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, '_')}`
         const up = await supabase.storage.from('legal-documents').upload(storagePath, file, { contentType: file.type || undefined })
         if (up.error) throw new ApiError(friendly(up.error.message))
-        const row = check(await supabase.from('legal_documents').insert({
+        const inserted = await supabase.from('legal_documents').insert({
           location_id: id, document_type: String(fd.get('document_type') || 'other'), document_name: String(fd.get('document_name') || file.name),
           storage_path: storagePath, file_size: file.size, uploaded_by: user.id, uploaded_by_email: user.email,
-        }).select().single())
+        }).select().single()
+        if (inserted.error) {
+          await supabase.storage.from('legal-documents').remove([storagePath])
+          throw new ApiError(friendly(inserted.error.message))
+        }
+        const row = check(inserted)
         return ok(await shapeDoc(row), 201)
       }
       if (method === 'DELETE') {

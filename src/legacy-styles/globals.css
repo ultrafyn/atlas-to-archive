@@ -7298,3 +7298,16 @@ body {
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.18) !important;
   padding: 8px 12px !important;
 }
+
+/* Keep legal documents and agency actions readable inside the workspace. */
+.land-detail-grid.with-beacons > .land-detail-grid { display: block; min-width: 0; }
+.land-detail-grid.with-beacons > .land-detail-grid .land-detail-card { width: 100%; }
+.records-table-wrap { overflow-x: auto !important; }
+.records-table { min-width: 720px; }
+.member-role-select { min-width: 132px; color: var(--foreground); background: var(--card); }
+@media (max-width: 767px) {
+  .agency-sidebar { width: 100%; box-sizing: border-box; }
+  .agency-switcher-select { color: var(--foreground); background: var(--card); }
+  .land-detail-nav-container { flex-wrap: wrap; gap: 12px; }
+  .land-detail-nav-container > div:last-child { display: none; }
+}

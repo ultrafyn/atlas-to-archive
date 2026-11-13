@@ -25,7 +25,7 @@ export function createLandReport(land: SavedLocation, ring: [number, number][]) 
     ['Elevation', land.terrain_difficulty || land.elevation_m ? `${land.elevation_m} m` : 'Not set'],
     ['Terrain', land.terrain_difficulty || 'Not set'],
     ['Land use', land.primary_land_use || 'Not set'],
-    ['Verification', land.verification_status_display || land.verification_status],
+    ['Verification', land.verification_status_display || land.verification_status || 'Pending Review'],
     ['Registration ID', land.government_registration_id || 'Not set'],
     ['File number', land.file_number || 'Not set'],
     ['Owner (deed)', land.owner_name || 'Not set'],

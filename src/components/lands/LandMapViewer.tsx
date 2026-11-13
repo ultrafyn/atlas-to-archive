@@ -80,6 +80,8 @@ export const LandMapViewer = ({ polygon }: LandMapViewerProps) => {
 
     return () => {
       map.current?.remove()
+      map.current = null
+      initialized.current = false
     }
   }, [polygon])
 

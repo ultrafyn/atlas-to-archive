@@ -6,8 +6,8 @@
 - [ok] My Lands, Land details, Agency: look fine, no change needed
 
 # Workflow checks
-- [ ] Draw and save a land; confirm boundary and automatic measurements/details.
-- [ ] Upload, open, and remove a legal document.
-- [ ] Generate and download a PDF land report.
-- [ ] Create an agency, manage members, add/verify records, and check overlap.
-- [ ] Get directions to a saved land.
+- [x] Draw and save a land; confirm boundary, address, area, elevation and terrain. Fixed false-success save fallback and elevation service.
+- [x] Upload, open, and remove a legal document. Fixed cleanup after failed document registration and narrow document panel.
+- [x] Generate and download a PDF land report. Added boundary diagram, complete vertices, pagination and error feedback.
+- [x] Create an agency, manage members, add/verify records, and check overlap. Added admin verification selector and phone table scrolling.
+- [x] Get directions to a saved land. Verified route, distance, duration and simulated GPS start/stop; fixed route steps and map updates.

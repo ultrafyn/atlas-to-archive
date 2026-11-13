@@ -58,7 +58,7 @@ export const ReportDialog = ({ locationId, locationTitle, onClose }: ReportDialo
                 <p className="report-dialog-info-text">
                   Generate a PDF report for <span className="report-dialog-info-location">{locationTitle}</span>
                 </p>
-                <p className="report-dialog-info-description">Includes location metrics, maps, and terrain analysis</p>
+                <p className="report-dialog-info-description">Includes land details, mapped boundary, and all boundary coordinates</p>
               </div>
               <button
                 type="button"
