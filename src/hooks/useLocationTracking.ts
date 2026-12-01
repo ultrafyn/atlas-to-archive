@@ -7,7 +7,11 @@ export interface LocationUpdate {
   timestamp: number
 }
 
-export const useLocationTracking = (enabled: boolean, onLocationUpdate?: (location: LocationUpdate) => void) => {
+export const useLocationTracking = (
+  enabled: boolean,
+  onLocationUpdate?: (location: LocationUpdate) => void,
+  onError?: (error: GeolocationPositionError) => void
+) => {
   const watchId = useRef<number | null>(null)
   const currentLocation = useRef<LocationUpdate | null>(null)
 
@@ -46,6 +50,10 @@ export const useLocationTracking = (enabled: boolean, onLocationUpdate?: (locati
 
   const startTracking = useCallback(() => {
     if (watchId.current !== null) return
+    if (!navigator.geolocation) {
+      onError?.({ code: 2, message: 'Location is not supported on this device' } as GeolocationPositionError)
+      return
+    }
 
     watchId.current = navigator.geolocation.watchPosition(
       (position) => {
@@ -60,6 +68,7 @@ export const useLocationTracking = (enabled: boolean, onLocationUpdate?: (locati
       },
       (error) => {
         console.error('❌ Tracking error:', error)
+        onError?.(error)
       },
       {
         enableHighAccuracy: true,
@@ -69,7 +78,7 @@ export const useLocationTracking = (enabled: boolean, onLocationUpdate?: (locati
     )
 
     console.log('🎯 Location tracking started')
-  }, [updateCurrentLocation])
+  }, [updateCurrentLocation, onError])
 
   const stopTracking = useCallback(() => {
     if (watchId.current !== null) {
