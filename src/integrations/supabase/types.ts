@@ -24,6 +24,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -61,6 +62,7 @@ export type Database = {
           slug: string
           subscription_tier: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -90,6 +92,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           agency_id: number
           created_at?: string
@@ -128,6 +131,7 @@ export type Database = {
           id: number
           location_id: number
         }
+        ComputedFields: never
         Insert: {
           authorized_email: string
           granted_at?: string
@@ -163,6 +167,7 @@ export type Database = {
           notes: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           beacon_number: number
           created_at?: string
@@ -203,6 +208,7 @@ export type Database = {
           viewed_at: string
           viewer_ip: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           location_id: number
@@ -252,7 +258,7 @@ export type Database = {
           owner_email: string
           owner_id: string
           owner_name: string
-          polygon: Json
+          polygon: NonNullable<Json>
           primary_land_use: string
           terrain_difficulty: string
           title: string
@@ -260,6 +266,7 @@ export type Database = {
           verification_status: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           agency_id?: number | null
           area_acres?: number
@@ -280,7 +287,7 @@ export type Database = {
           owner_email?: string
           owner_id?: string
           owner_name?: string
-          polygon: Json
+          polygon: NonNullable<Json>
           primary_land_use?: string
           terrain_difficulty?: string
           title: string
@@ -308,7 +315,7 @@ export type Database = {
           owner_email?: string
           owner_id?: string
           owner_name?: string
-          polygon?: Json
+          polygon?: NonNullable<Json>
           primary_land_use?: string
           terrain_difficulty?: string
           title?: string
@@ -339,6 +346,7 @@ export type Database = {
           uploaded_by: string | null
           uploaded_by_email: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_name: string
@@ -378,21 +386,22 @@ export type Database = {
           area_sqm: number
           id: number
           location_id: number
-          polygon: Json
+          polygon: NonNullable<Json>
           saved_at: string
         }
+        ComputedFields: never
         Insert: {
           area_sqm: number
           id?: number
           location_id: number
-          polygon: Json
+          polygon: NonNullable<Json>
           saved_at?: string
         }
         Update: {
           area_sqm?: number
           id?: number
           location_id?: number
-          polygon?: Json
+          polygon?: NonNullable<Json>
           saved_at?: string
         }
         Relationships: [
@@ -413,6 +422,7 @@ export type Database = {
           legacy_user_id: number | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -440,6 +450,7 @@ export type Database = {
           status: string
           storage_path: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -481,6 +492,7 @@ export type Database = {
           token: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -520,12 +532,15 @@ export type Database = {
       can_edit_land: { Args: { _land: number }; Returns: boolean }
       can_manage_land_children: { Args: { _land: number }; Returns: boolean }
       can_view_land: { Args: { _land: number }; Returns: boolean }
-      current_email: { Args: never; Returns: string }
+      current_email: { Args: Record<PropertyKey, never>; Returns: string }
       is_authorized_viewer: { Args: { _land: number }; Returns: boolean }
       is_land_owner: { Args: { _land: number }; Returns: boolean }
-      link_my_memberships: { Args: never; Returns: undefined }
+      link_my_memberships: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       my_agencies: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: number
