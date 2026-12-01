@@ -61,9 +61,8 @@ export const LocationDetailsBottomSheet = () => {
   }
 
   const handleStartJourney = () => {
-    toast.success('Starting navigation...')
-    // Here we would typically trigger the map to enter "Navigation Mode"
-    // and potentially open the native maps app if preferred.
+    useDirectionsStore.getState().startJourney(lastSearch?.placeName || 'Destination')
+    clearSearchResult()
   }
 
   const handleSwapPoints = () => {

@@ -21,3 +21,4 @@
 - Modern dashboard and workspace chrome opt out of legacy resets and typography through scoped marker classes; do not exempt ported page bodies, which still depend on legacy styling.
 - Mapbox geocoding, terrain and directions run through authenticated server functions and the connector gateway; only map rendering uses the public browser token, so private credentials never reach the browser.
 - PDF reports use a dedicated client-safe generator with pagination and boundary coordinates, so long records do not silently lose content.
+- Journey activation lives in the shared directions store and GPS tracking belongs to the map page, so navigation from land details preserves the route and starts tracking after the page changes.

@@ -12,6 +12,10 @@ interface DirectionsState extends AsyncSlice {
   endPoint: [number, number] | null
   route: DirectionRoute | null
   currentUserPosition: { lat: number; lon: number } | null
+  journeyActive: boolean
+  destinationName: string
+  startJourney: (destinationName: string) => void
+  stopJourney: () => void
 
   setEnabled: (enabled: boolean) => void
   setMode: (mode: 'select-start' | 'select-end' | 'route-ready') => void
@@ -34,6 +38,12 @@ export const useDirectionsStore = create<DirectionsState>((set) => ({
   endPoint: null,
   route: null,
   currentUserPosition: null,
+  journeyActive: false,
+  destinationName: '',
+  startJourney: (destinationName) => set((state) => state.route && state.endPoint ? {
+    journeyActive: true, destinationName, currentUserPosition: null, mode: 'route-ready',
+  } : {}),
+  stopJourney: () => set({ journeyActive: false, currentUserPosition: null }),
 
   setEnabled: (enabled) => set({ isEnabled: enabled }),
   setMode: (mode) => set({ mode }),
@@ -50,6 +60,8 @@ export const useDirectionsStore = create<DirectionsState>((set) => ({
       endPoint: null,
       route: null,
       currentUserPosition: null,
+      journeyActive: false,
+      destinationName: '',
       isLoading: false,
       error: null,
     }),

@@ -1,5 +1,5 @@
 import { getMapboxToken } from '@/lib/runtime-config'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mapboxgl, { type Map } from 'mapbox-gl'
 import { useNetworkStore } from '@/stores/network.store'
 import { useDirectionsStore } from '@/stores/directions.store'
@@ -13,6 +13,7 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const initialized = useRef(false)
+  const [styleRevision, setStyleRevision] = useState(0)
   const hasFlownToTracking = useRef(false)
   const isLowBandwidth = useNetworkStore((state) => state.isLowBandwidth)
   const isDirectionsEnabled = useDirectionsStore((state) => state.isEnabled)
@@ -99,7 +100,8 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
         })
 
         initialized.current = true
-        onMapReady?.(map.current!)
+        setStyleRevision(revision => revision + 1)
+        if (map.current) onMapReady?.(map.current)
       })
     } catch (error) {
       console.error('Failed to initialize map:', error)
@@ -190,6 +192,7 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
     // Re-add directions layers after style loads
     const handleStyleLoad = () => {
       addDirectionsLayers()
+      setStyleRevision(revision => revision + 1)
     }
 
     map.current.on('style.load', handleStyleLoad)
@@ -313,7 +316,7 @@ export const MapContainer = ({ onMapReady }: MapContainerProps) => {
         features: [],
       })
     }
-  }, [route, startPoint, endPoint])
+  }, [route, startPoint, endPoint, styleRevision])
 
   // Fly to user location when tracking starts
   useEffect(() => {

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import type { Map } from 'mapbox-gl'
 import { Plus, Minus, MapPin, Globe, Layers, Navigation, Route } from 'lucide-react'
 import { MapContainer } from '@/components/map/MapContainer'
+import { JourneyTracker } from '@/components/map/JourneyTracker'
 import { PolygonDrawer } from '@/components/map/PolygonDrawer'
 import { MapLabels } from '@/components/map/MapLabels'
 import { LocationMarker } from '@/components/map/LocationMarker'
@@ -327,6 +328,7 @@ function MapPageContent() {
 
       {/* Location Details Bottom Sheet - Shows when user searches a location */}
       <LocationDetailsBottomSheet />
+      <JourneyTracker map={map} />
 
       {/* DIRECTIONS PANEL */}
       {directionsOpen && (
