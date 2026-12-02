@@ -9,6 +9,7 @@ import { LegalDocuments } from '@/components/lands/LegalDocuments'
 import { LocationMetadata } from '@/components/lands/LocationMetadata'
 import { LocationMetadataForm } from '@/components/lands/LocationMetadataForm'
 import { DirectionsToLocation } from '@/components/lands/DirectionsToLocation'
+import { Button } from '@/components/ui/button'
 
 export default function LandDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -77,23 +78,24 @@ export default function LandDetailPage() {
   return (
     <div className="land-detail-page">
       {/* Header */}
-      <nav className="land-detail-nav">
+      <header className="land-detail-nav">
         <div className="land-detail-nav-container">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => navigate('/lands')}
             className="land-detail-nav-back text-slate-600 hover:text-teal-700 transition-colors"
           >
             <ArrowLeft size={20} />
             Back to Lands
-          </button>
+          </Button>
           <h1 className="land-detail-nav-title">Land Details</h1>
-          <div style={{ width: '5rem' }} />
         </div>
-      </nav>
+      </header>
 
       <main className="land-detail-main">
-        <div className="land-detail-grid with-beacons">
+        <div className="land-detail-columns">
+          <div className="land-detail-column land-detail-primary">
           {/* Map Section */}
           <div className="land-detail-map-section">
             <div className="land-detail-card bg-white/80 backdrop-blur-md border border-slate-200 shadow-lg">
@@ -104,7 +106,7 @@ export default function LandDetailPage() {
           </div>
 
           {/* Location Metadata & Physical Properties */}
-          <div className="land-detail-map-section" style={{ marginTop: '0' }}>
+          <div className="land-detail-map-section">
             <div className="land-detail-card bg-white/80 backdrop-blur-md border border-slate-200 shadow-lg">
               <div className="land-detail-card-content">
                 {isEditingMetadata ? (
@@ -151,8 +153,10 @@ export default function LandDetailPage() {
               </div>
             </div>
           </div>
+          </div>
 
           {/* Details Section */}
+          <div className="land-detail-column land-detail-secondary">
           <div>
             <div className="land-detail-card bg-white/80 backdrop-blur-md border border-slate-200 shadow-lg">
               <div className="land-detail-card-content">
@@ -273,14 +277,14 @@ export default function LandDetailPage() {
           </div>
 
           {/* Legal Documents Section */}
-          <div className="land-detail-grid" style={{ gridColumn: 'span 1', marginTop: '2rem' }}>
+          <div className="land-detail-legal-section">
             <div className="land-detail-card bg-white/80 backdrop-blur-md border border-slate-200 shadow-lg">
               <div className="land-detail-card-content">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                  <div style={{ background: '#f3f4f6', padding: '0.5rem', borderRadius: '0.5rem', display: 'flex' }}>
-                    <Shield size={20} style={{ color: '#1f2937' }} />
+                  <div className="land-detail-legal-icon">
+                    <Shield size={20} />
                   </div>
-                  <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+                  <h3 className="land-detail-legal-title">
                     Trust & Legal
                   </h3>
                 </div>
@@ -307,6 +311,7 @@ export default function LandDetailPage() {
                 <LegalDocuments locationId={land.id} />
               </div>
             </div>
+          </div>
           </div>
         </div>
       </main>

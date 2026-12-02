@@ -7302,6 +7302,59 @@ body {
 /* Keep legal documents and agency actions readable inside the workspace. */
 .land-detail-grid.with-beacons > .land-detail-grid { display: block; min-width: 0; }
 .land-detail-grid.with-beacons > .land-detail-grid .land-detail-card { width: 100%; }
+.land-detail-page .land-detail-nav { box-shadow: none; }
+.land-detail-page .land-detail-nav-container {
+  justify-content: flex-start;
+  gap: 24px;
+  padding: 20px 24px;
+}
+.land-detail-page .land-detail-nav-title { letter-spacing: 0; }
+.land-detail-page .land-detail-main { padding: 24px 24px 48px; }
+.land-detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.land-detail-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.land-detail-columns .land-detail-map-section { grid-column: auto; min-width: 0; }
+.land-detail-columns .land-detail-card,
+.land-detail-columns .land-detail-beacons-section {
+  border-radius: 8px;
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.land-detail-columns .land-detail-card-content { gap: 20px; }
+.land-detail-columns .land-detail-card-map { height: 360px; }
+.land-detail-columns .land-detail-info-box { min-width: 0; }
+.land-detail-columns .land-detail-section-content,
+.land-detail-columns .land-detail-section-description,
+.land-detail-columns .location-metadata-value,
+.land-detail-columns .location-metadata-value-small { overflow-wrap: anywhere; }
+.land-detail-legal-icon {
+  display: flex;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.land-detail-legal-title { font-size: 18px; font-weight: 700; color: var(--foreground); margin: 0; }
+@media (min-width: 1100px) {
+  .land-detail-columns { grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); }
+}
+@media (max-width: 640px) {
+  .land-detail-page .land-detail-main { padding: 16px 16px 32px; }
+  .land-detail-page .land-detail-nav-container { padding: 16px; gap: 16px; }
+  .land-detail-columns .land-detail-card-map { height: 280px; }
+  .land-detail-columns .land-detail-card-content { padding: 20px; }
+}
 .records-table-wrap { overflow-x: auto !important; }
 .records-table { min-width: 720px; }
 .member-role-select { min-width: 132px; color: var(--foreground); background: var(--card); }
