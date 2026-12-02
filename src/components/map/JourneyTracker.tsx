@@ -53,7 +53,8 @@ export function JourneyTracker({ map }: { map: Map | null }) {
 
   useEffect(() => {
     if (!map || !active) return
-    marker.current = new mapboxgl.Marker().addTo(map)
+    marker.current = new mapboxgl.Marker().setLngLat(map.getCenter()).addTo(map)
+    marker.current.getElement().hidden = true
     return () => {
       marker.current?.remove()
       marker.current = null
@@ -62,6 +63,7 @@ export function JourneyTracker({ map }: { map: Map | null }) {
   useEffect(() => {
     if (!map || !active || !position) return
     marker.current?.setLngLat([position.lon, position.lat])
+    if (marker.current) marker.current.getElement().hidden = false
     map.easeTo({ center: [position.lon, position.lat], zoom: 16, duration: 800 })
   }, [map, active, position])
 

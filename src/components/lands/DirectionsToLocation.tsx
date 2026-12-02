@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { MapPin, Navigation, Loader, AlertCircle, X, Play, Square } from 'lucide-react'
+import { useState } from 'react'
+import { MapPin, Navigation, Loader, X, Play } from 'lucide-react'
 import { useDirectionsToLocation } from '@/hooks/useDirectionsTo'
-import { useLocationTracking } from '@/hooks/useLocationTracking'
+import { useNavigate } from '@/lib/router-compat'
 import { useDirectionsStore } from '@/stores/directions.store'
 import { LocationSearchField } from '@/components/map/LocationSearchField'
 import { toast } from 'sonner'
-import { distanceToDestinationKm, ARRIVAL_RADIUS_KM } from '@/lib/journey'
+import { Button } from '@/components/ui/button'
 
 interface DirectionsToLocationProps {
   title: string
@@ -13,7 +13,7 @@ interface DirectionsToLocationProps {
   longitude: number
 }
 
-type Stage = 'input' | 'ready' | 'tracking'
+type Stage = 'input' | 'ready'
 
 export const DirectionsToLocation = ({
   title,
@@ -25,32 +25,9 @@ export const DirectionsToLocation = ({
   const [startLabel, setStartLabel] = useState('')
   const [profile, setProfile] = useState<'driving' | 'walking' | 'cycling'>('driving')
   const [isLoading, setIsLoading] = useState(false)
-  const [currentPos, setCurrentPos] = useState<{ lat: number; lon: number } | null>(null)
-
   const route = useDirectionsStore((state) => state.route)
-  const setCurrentUserPosition = useDirectionsStore((state) => state.setCurrentUserPosition)
-
-  const [arrived, setArrived] = useState(false)
-
-  const lastFixAt = useRef(0)
-
-  const handleLocationUpdate = useCallback((location: { latitude: number; longitude: number }) => {
-    lastFixAt.current = Date.now()
-    setCurrentPos({ lat: location.latitude, lon: location.longitude })
-  }, [])
-
-  const handleTrackingError = useCallback((error: GeolocationPositionError) => {
-    // Brief GPS dropouts are normal while moving; only warn when no recent fix.
-    if (error.code !== 1 && Date.now() - lastFixAt.current < 60000) return
-    toast.error(
-      error.code === 1
-        ? 'Location access is blocked. Allow location for this site to track your journey.'
-        : 'Could not get your location. Check that GPS is on and try again.'
-    )
-  }, [])
-
+  const navigate = useNavigate()
   const { getDirectionsTo } = useDirectionsToLocation()
-  const { startTracking, stopTracking } = useLocationTracking(false, handleLocationUpdate, handleTrackingError)
 
   // Get directions and prepare for journey
   const handleGetDirections = async () => {
@@ -80,47 +57,18 @@ export const DirectionsToLocation = ({
     }
   }
 
-  // Start the journey with live tracking
+  // Transfer the prepared route to the map, which owns the GPS watcher.
   const handleStartJourney = () => {
-    setArrived(false)
-    setCurrentPos(null)
-    startTracking()
-    setStage('tracking')
-    toast.success('Journey started - tracking your location')
+    useDirectionsStore.getState().startJourney(title)
+    if (useDirectionsStore.getState().journeyActive) navigate('/map')
   }
 
-  // Stop tracking
-  const handleStopJourney = () => {
-    stopTracking()
-    setStage('ready')
-    toast.info('Journey stopped')
-  }
-
-  // Reset directions
   const handleReset = () => {
     setStage('input')
     setStartCoords(null)
     setStartLabel('')
-    setCurrentPos(null)
-    stopTracking()
     useDirectionsStore.getState().reset()
   }
-
-  const remainingKm = currentPos
-    ? distanceToDestinationKm(currentPos, { lat: latitude, lon: longitude })
-    : null
-
-  useEffect(() => {
-    if (stage === 'tracking' && remainingKm !== null && remainingKm <= ARRIVAL_RADIUS_KM && !arrived) {
-      setArrived(true)
-      toast.success(`You have arrived at ${title}`)
-    }
-  }, [stage, remainingKm, arrived, title])
-
-  // Sync current position to directions store for map flyTo
-  useEffect(() => {
-    setCurrentUserPosition(currentPos)
-  }, [currentPos, setCurrentUserPosition])
 
   const profileLabels = {
     driving: 'Driving',
@@ -255,14 +203,14 @@ export const DirectionsToLocation = ({
               </p>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={handleStartJourney}
-              className="directions-to-location-btn directions-to-location-btn-start"
+              className="w-full"
             >
               <Play size={16} />
               Start Journey
-            </button>
+            </Button>
 
             <button
               type="button"
@@ -274,55 +222,7 @@ export const DirectionsToLocation = ({
           </>
         )}
 
-        {/* TRACKING STAGE */}
-        {stage === 'tracking' && route && (
-          <>
-            <div className="directions-to-location-tracking-active">
-              <div className="directions-to-location-tracking-indicator">
-                <span className="directions-to-location-tracking-pulse"></span>
-                <span className="directions-to-location-tracking-text">
-                  {arrived ? 'You have arrived' : currentPos ? 'Tracking Active' : 'Finding your location…'}
-                </span>
-              </div>
-            </div>
 
-            <div className="directions-to-location-route-info">
-              <div className="directions-to-location-route-item">
-                <span className="directions-to-location-route-label">Route</span>
-                <span className="directions-to-location-route-value">{distanceKm} km · {durationMin} min</span>
-              </div>
-              <div className="directions-to-location-route-item">
-                <span className="directions-to-location-route-label">Remaining</span>
-                <span className="directions-to-location-route-value">
-                  {remainingKm === null ? '—' : remainingKm < 1 ? `${Math.round(remainingKm * 1000)} m` : `${remainingKm.toFixed(1)} km`}
-                </span>
-              </div>
-            </div>
-
-            {currentPos && (
-              <div className="directions-to-location-current-pos">
-                <p className="directions-to-location-current-pos-label">Your Location:</p>
-                <p className="directions-to-location-current-pos-coords">
-                  {currentPos.lon.toFixed(6)}, {currentPos.lat.toFixed(6)}
-                </p>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleStopJourney}
-              className="directions-to-location-btn directions-to-location-btn-stop"
-            >
-              <Square size={16} />
-              Stop Journey
-            </button>
-
-            <p className="directions-to-location-note">
-              <AlertCircle size={14} />
-              Route displayed on map with live tracking enabled
-            </p>
-          </>
-        )}
       </div>
     </div>
   )
