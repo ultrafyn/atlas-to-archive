@@ -66,12 +66,12 @@ export function ringOf(polygon: any): [number, number][] {
 }
 
 async function signedUrl(bucket: string, path: string) {
-  const { data } = await supabase.storage.from(bucket).createSignedUrl(path, 3600)
+  const { data } = await supabase.storage.from(bucket).createSignedUrl(path, 300)
   return data?.signedUrl ?? ''
 }
 
 async function shapeDoc(d: any) {
-  return { ...d, document_type_display: LABELS[d.document_type] ?? d.document_type, document_file: await signedUrl('legal-documents', d.storage_path) }
+  return { ...d, document_type_display: LABELS[d.document_type] ?? d.document_type, document_file: '' }
 }
 
 /** Fills address/elevation/terrain after a save (replaces the old background task). */
@@ -298,7 +298,11 @@ async function handle(method: string, url: string, body?: any, opts: Opts = {}):
         await supabase.from('activity_logs').insert({ location_id: body.location_id, user_id: user.id, user_email: user.email, action: 'shared', details: 'Created share link' })
         return ok(shapeLink(row), 201)
       }
-      if (token && seg[3] === 'revoke') { check(await supabase.from('shared_links').update({ is_active: false }).eq('token', token)); return ok({ message: 'Link revoked' }) }
+      if (token && seg[3] === 'revoke') {
+        const rows = check(await supabase.from('shared_links').update({ is_active: false }).eq('token', token).select('id'))
+        if (!rows.length) throw new ApiError('You do not have permission to revoke this link.', 403)
+        return ok({ message: 'Link revoked' })
+      }
       if (token && method === 'GET') return ok(shapeLink(check(await supabase.from('shared_links').select(`*, lands(${LAND_SELECT})`).eq('token', token).single())))
       if (token && method === 'DELETE') { check(await supabase.from('shared_links').delete().eq('token', token)); return ok(null, 204) }
     }

@@ -22,3 +22,6 @@
 - Mapbox geocoding, terrain and directions run through authenticated server functions and the connector gateway; only map rendering uses the public browser token, so private credentials never reach the browser.
 - PDF reports use a dedicated client-safe generator with pagination and boundary coordinates, so long records do not silently lose content.
 - Journey activation lives in the shared directions store and GPS tracking belongs to the map page, so navigation from land details preserves the route and starts tracking after the page changes.
+- Agency-resource access requires linked active membership, never creator ownership; share readers reauthorize the link creator in PostgreSQL on every request to prevent stale access.
+- Verification provenance is assigned only by the database to active agency admins; legacy unattested statuses never count as agency verification on public pages.
+- Document lists never contain signed URLs; download clicks reselect the document under RLS and request a five-minute storage URL to limit retained access.

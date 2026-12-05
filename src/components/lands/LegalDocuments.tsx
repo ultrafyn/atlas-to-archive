@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { FileUp, Trash2, Download, AlertCircle } from 'lucide-react'
 import { useLegalDocuments, useUploadLegalDocument, useDeleteLegalDocument } from '@/hooks/useLegalDocuments'
+import { getDocumentDownloadUrl } from '@/lib/document-download'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
 
 interface LegalDocumentsProps {
   locationId: number
@@ -22,6 +25,23 @@ export const LegalDocuments = ({ locationId }: LegalDocumentsProps) => {
   const [selectedType, setSelectedType] = useState<keyof typeof DOCUMENT_TYPES>('survey_plan')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [documentName, setDocumentName] = useState('')
+  const [downloadingId, setDownloadingId] = useState<number | null>(null)
+
+  const handleDownload = async (documentId: number) => {
+    setDownloadingId(documentId)
+    try {
+      const url = await getDocumentDownloadUrl(locationId, documentId)
+      const link = document.createElement('a')
+      link.href = url
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.click()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Document download failed.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -157,15 +177,18 @@ export const LegalDocuments = ({ locationId }: LegalDocumentsProps) => {
                 </div>
               </div>
               <div className="legal-documents-item-actions">
-                <a
-                  href={doc.document_file}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => void handleDownload(doc.id)}
+                  disabled={downloadingId !== null}
+                  aria-label={`Download ${doc.document_name}`}
                   className="legal-documents-item-button download"
                   title="Download"
                 >
                   <Download size={16} />
-                </a>
+                </Button>
                 <button
                   type="button"
                   onClick={() => handleDelete(doc.id)}

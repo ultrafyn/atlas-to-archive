@@ -46,8 +46,13 @@ export default function SharedLandPage() {
         <div className="p-6 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-2xl font-bold text-slate-900">{land.title}</h1>
-            <VerificationBadge status={land.verification_status} />
+            <VerificationBadge status={land.verification_status} label={land.verification_source === 'agency' ? 'Agency verified' : undefined} />
           </div>
+          <p className="text-sm text-muted-foreground">
+            {land.verification_source === 'agency'
+              ? 'Verified by an agency administrator. This is not a government title certification.'
+              : 'Owner-submitted information. No agency verification is attested for this record.'}
+          </p>
           {land.human_readable_address && <p className="text-slate-600">{land.human_readable_address}</p>}
           <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div><dt className="text-slate-400">Area</dt><dd className="font-semibold tabular-nums">{land.area_hectares} ha</dd></div>

@@ -86,5 +86,8 @@ export const useViewSharedLocation = (token: string) => {
     queryFn: () => sharingAPI.viewSharedLocation(token).then(r => r.data),
     enabled: !!token,
     retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: 30_000,
   });
 };

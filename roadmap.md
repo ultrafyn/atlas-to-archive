@@ -1,4 +1,11 @@
 # Page fix list
+# Phase 1 security remediation
+- [ ] Harden share creation, immutable targets, public access and revocation.
+- [ ] Enforce pending creation and agency-admin verification with provenance.
+- [ ] Require active membership for agency resources, including storage and reports.
+- [ ] Issue document download links only on request, for five minutes.
+- [ ] Run database regressions, check record integrity, and deliver the security review.
+
 - [x] Forgot password page: squashed spacing
 - [x] Reset password page: squashed spacing
 - [x] Map: search box overlapped the top bar

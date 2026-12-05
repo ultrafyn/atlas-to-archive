@@ -264,6 +264,8 @@ export type Database = {
           title: string
           updated_at: string
           verification_status: string
+          verified_at: string | null
+          verified_by: string | null
           view_count: number
         }
         ComputedFields: never
@@ -293,6 +295,8 @@ export type Database = {
           title: string
           updated_at?: string
           verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
           view_count?: number
         }
         Update: {
@@ -321,6 +325,8 @@ export type Database = {
           title?: string
           updated_at?: string
           verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
           view_count?: number
         }
         Relationships: [
@@ -529,8 +535,14 @@ export type Database = {
     }
     Functions: {
       agency_role: { Args: { _agency: number }; Returns: string }
+      can_admin_land: { Args: { _land: number }; Returns: boolean }
       can_edit_land: { Args: { _land: number }; Returns: boolean }
       can_manage_land_children: { Args: { _land: number }; Returns: boolean }
+      can_share_land: { Args: { _land: number }; Returns: boolean }
+      can_share_land_as: {
+        Args: { _land: number; _user: string }
+        Returns: boolean
+      }
       can_view_land: { Args: { _land: number }; Returns: boolean }
       current_email: { Args: Record<PropertyKey, never>; Returns: string }
       is_authorized_viewer: { Args: { _land: number }; Returns: boolean }
