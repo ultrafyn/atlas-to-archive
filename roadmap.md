@@ -1,10 +1,11 @@
 # Page fix list
 # Phase 1 security remediation
-- [ ] Harden share creation, immutable targets, public access and revocation.
-- [ ] Enforce pending creation and agency-admin verification with provenance.
-- [ ] Require active membership for agency resources, including storage and reports.
-- [ ] Issue document download links only on request, for five minutes.
-- [ ] Run database regressions, check record integrity, and deliver the security review.
+- [x] Harden share creation, immutable targets, public access and revocation.
+- [x] Enforce pending creation and agency-admin verification with provenance.
+- [x] Require active membership for agency resources, including storage and reports.
+- [x] Issue document download links only on request, for five minutes.
+- [x] Run database regressions and deliver the security review; rollback fixtures and browser fixtures removed. Full historical integrity comparison unavailable because the temporary baseline was lost across the sandbox restart.
+- [ ] Phase 1 review and acceptance: waiting on the user; do not start lower-priority fixes.
 
 - [x] Forgot password page: squashed spacing
 - [x] Reset password page: squashed spacing
